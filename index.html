@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territory GO</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial}
+header{padding:15px;background:#17243a}
+h2{margin:0 0 10px}
+#map{height:65vh}
+button{background:#2563eb;color:white;border:0;padding:12px;border-radius:8px;margin:4px}
+#panel{padding:10px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h2>🌍 TERRITORY GO</h2>
+🪙 Coins: <span id="coins">1000</span>
+ | 🚩 Land: <span id="land">0</span>
+</header>
+<div id="map"></div>
+<div id="panel">
+<button onclick="gacha()">🎁 Gacha - 100 coins</button>
+<button onclick="locate()">📍 My Location</button>
+<button onclick="war()">⚔️ Declare War</button>
+<p id="msg">Tap the map to conquer territory!</p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let coins=1000,land=0,remote=5;
+let map=L.map('map').setView([35,44],4);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+let balls=['🇮🇶','🇺🇸','🇩🇪','🇯🇵','🇬🇧','🇫🇷','🇧🇷','🇮🇹','🇨🇦','🇨🇳','🇵🇱','🇦🇺','🇰🇷'];
+let ball='🌍',position=null;
+function update(message){
+document.getElementById('coins').textContent=coins;
+document.getElementById('land').textContent=land;
+document.getElementById('msg').textContent=message;
+}
+function gacha(){
+if(coins<100)return update('Not enough coins!');
+coins-=100;
+ball=balls[Math.floor(Math.random()*balls.length)];
+update('You unlocked '+ball+'!');
+}
+function locate(){
+map.locate({setView:true,maxZoom:15});
+}
+map.on('locationfound',e=>{
+position=e.latlng;
+update('Location found!');
+});
+map.on('locationerror',()=>update('Location unavailable.'));
+map.on('click',e=>{
+let nearby=position&&map.distance(position,e.latlng)<500;
+if(!nearby&&remote<=0)return update('No remote conquests left!');
+if(!nearby)remote--;
+L.circle(e.latlng,{
+radius:500,color:'#22c55e',fillOpacity:0.5
+}).addTo(map).bindPopup(ball+' Your territory');
+land++;
+coins+=50;
+update('Territory conquered! +50 coins. Remote moves: '+remote);
+});
+function war(){
+if(coins<50)return update('Not enough coins!');
+coins-=50;
+update('War declared! Tap the map to conquer.');
+}
+</script>
+</body>
+</html>
